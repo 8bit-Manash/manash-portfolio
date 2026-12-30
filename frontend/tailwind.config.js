@@ -1,16 +1,19 @@
 export default {
-  content: ["./index.html","./src/**/*.{js,jsx}"],
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
   theme: {
     extend: {
       fontFamily: {
-        bebas: ["Bebas Neue","sans-serif"],
-        mono: ["JetBrains Mono","monospace"],
-        grotesk: ["Space Grotesk","sans-serif"],
+        bebas: ["Oxanium", "sans-serif"], // every font-bebas heading now uses Oxanium
+        mono: ["JetBrains Mono", "monospace"],
+        grotesk: ["Space Grotesk", "sans-serif"],
       },
       colors: {
-        orange: { DEFAULT: "#FF5A00", light: "#ff7a30", dark: "#cc4800" },
+        neon: "#22E4FF",
+        volt: "#8B5CF6",
+        flare: "#FF3DCB",
+        void: "#05060E",
       },
     },
   },
   plugins: [],
-}
+};

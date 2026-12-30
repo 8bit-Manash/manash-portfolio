@@ -1,213 +1,253 @@
-import { useEffect, useState, useRef } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { motion, animate, useMotionValue, useSpring } from "framer-motion";
 import { useTypewriter } from "../hooks";
 import { HERO_ROLES } from "../data";
+import Portrait from "../components/Portrait";
 
-// ── new palette (realtimecolors.com) ──
-const BG = "#050315";
-const PRIMARY = "#2f27ce";
-const ACCENT = "#433bff";
-const ACCENT2 = "#7a6bff";
-const LILAC = "#dedcff";
+const STATS = [
+  [350, "+", "LeetCode Solved", 0],
+  [9.21, "", "CGPA", 2],
+  [361, "", "CodeChef Rank", 0],
+  [3, "+", "Years Exp", 0],
+];
+const BADGES = ["🏏 MSD Fan", "🎮 PUBG Ace", "✈️ Explorer", "📺 Creator"];
+const TECH = [
+  "React",
+  "Django",
+  "FastAPI",
+  "Python",
+  "Java",
+  "RAG",
+  "Llama 3",
+  "AWS",
+  "Docker",
+  "MongoDB",
+  "Snowflake",
+  "PySpark",
+];
+const CHIPS = [
+  ["React", "top-[12%] -left-2 sm:-left-8", 0],
+  ["Django", "top-[46%] -right-2 sm:-right-8", 1.2],
+  ["AI / RAG", "bottom-[16%] -left-2 sm:-left-6", 2.2],
+];
+
+function Count({ to, suffix, dec }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const c = animate(0, to, {
+      duration: 2,
+      delay: 0.9,
+      ease: "easeOut",
+      onUpdate: (v) => {
+        if (ref.current) ref.current.textContent = v.toFixed(dec) + suffix;
+      },
+    });
+    return () => c.stop();
+  }, [to, suffix, dec]);
+  return (
+    <span ref={ref}>
+      {(0).toFixed(dec)}
+      {suffix}
+    </span>
+  );
+}
+
+function Tilt({ children }) {
+  const rx = useMotionValue(0),
+    ry = useMotionValue(0);
+  const sx = useSpring(rx, { stiffness: 100, damping: 14 }),
+    sy = useSpring(ry, { stiffness: 100, damping: 14 });
+  const onMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    ry.set(((e.clientX - r.left) / r.width - 0.5) * 10);
+    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 10);
+  };
+  return (
+    <motion.div
+      onMouseMove={onMove}
+      onMouseLeave={() => {
+        rx.set(0);
+        ry.set(0);
+      }}
+      style={{ rotateX: sx, rotateY: sy, transformPerspective: 900 }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+// letter-by-letter "slash in" reveal; colour runs ice-blue -> violet across the word if gradient is true
+function Letters({ text, delay = 0, gradient = false }) {
+  return (
+    <span className="inline-block whitespace-nowrap">
+      {text.split("").map((ch, i) => (
+        <motion.span
+          key={i}
+          className="inline-block"
+          style={
+            gradient
+              ? { color: `hsl(${195 + (60 * i) / (text.length - 1)} 100% 68%)` }
+              : undefined
+          }
+          initial={{ opacity: 0, y: 50, skewX: -25, filter: "blur(10px)" }}
+          animate={{ opacity: 1, y: 0, skewX: 0, filter: "blur(0px)" }}
+          transition={{
+            duration: 0.6,
+            delay: delay + i * 0.06,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+        >
+          {ch}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
+const up = (d) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, delay: d, ease: [0.16, 1, 0.3, 1] },
+});
+const NAME = { fontSize: "clamp(44px,6.4vw,100px)" };
 
 export default function Hero() {
   const role = useTypewriter(HERO_ROLES);
-  const [loaded, setLoaded] = useState(false);
-  const btnRef = useRef(null);
-
-  useEffect(() => {
-    const t = setTimeout(() => setLoaded(true), 100);
-    return () => clearTimeout(t);
-  }, []);
-
-  // spotlight-follow glow on the primary CTA
-  const handleBtnMove = (e) => {
-    const r = btnRef.current.getBoundingClientRect();
-    btnRef.current.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    btnRef.current.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-
   return (
-    <section id="home" className="relative w-full min-h-screen overflow-hidden" style={{ background: BG }}>
+    <section
+      id="home"
+      className="relative min-h-screen flex flex-col overflow-hidden"
+    >
+      <div className="flex-1 max-w-7xl w-full mx-auto grid lg:grid-cols-2 gap-12 lg:gap-14 items-center px-8 lg:px-20 pt-28 lg:pt-32 pb-14">
+        {/* LEFT: text */}
+        <div className="order-last lg:order-first">
+          <motion.div
+            {...up(0.1)}
+            className="glass inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 mb-6"
+          >
+            <span className="w-2 h-2 rounded-full bg-[#7DE8FF] pulse-dot" />
+            <span className="font-mono text-[10px] tracking-[3px] uppercase text-white/80">
+              Open to opportunities
+            </span>
+          </motion.div>
 
-      {/* ── HAIKEI-STYLE ANIMATED BLOBS (replaces the old photo background) ── */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <div
-          className="absolute rounded-full animate-blob-slow"
-          style={{ width: 520, height: 520, top: -160, left: -120, filter: "blur(90px)", opacity: 0.5,
-            background: `radial-gradient(circle at 30% 30%, ${ACCENT}, transparent 70%)` }} />
-        <div
-          className="absolute rounded-full animate-blob-slower"
-          style={{ width: 460, height: 460, top: 100, right: -140, filter: "blur(90px)", opacity: 0.45,
-            background: `radial-gradient(circle at 60% 40%, ${PRIMARY}, transparent 70%)` }} />
-        <div
-          className="absolute rounded-full animate-blob"
-          style={{ width: 380, height: 380, bottom: -140, left: "35%", filter: "blur(90px)", opacity: 0.4,
-            background: `radial-gradient(circle at 50% 50%, ${ACCENT2}, transparent 70%)` }} />
-        {/* subtle grid texture over the blobs */}
-        <div className="absolute inset-0 opacity-[0.03]"
-          style={{ backgroundImage: `linear-gradient(${LILAC} 1px, transparent 1px), linear-gradient(90deg, ${LILAC} 1px, transparent 1px)`,
-            backgroundSize: "48px 48px" }} />
-        {/* vignette so text stays readable */}
-        <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse at center, transparent 35%, rgba(5,3,21,0.75) 100%)" }} />
-      </div>
+          <h1
+            className="font-bebas font-extrabold text-white leading-[0.95] animate-glitch"
+            style={NAME}
+          >
+            <Letters text="MANASH" delay={0.2} />
+            <br />
+            <Letters text="MADHUKAR" delay={0.5} gradient />
+          </h1>
+          <motion.p
+            {...up(1)}
+            className="mt-3 mb-5 text-sm tracking-[0.35em] text-white/40"
+          >
+            マナシュ・マドゥカル
+          </motion.p>
 
-      {/* ── LEFT / RIGHT VERTICAL LABELS ── */}
-      <div className="absolute left-5 top-1/2 z-10 hidden lg:block"
-        style={{ writingMode: "vertical-rl", transform: "rotate(180deg) translateY(50%)", fontFamily: "'JetBrains Mono',monospace", fontSize: "9px", letterSpacing: "4px", color: "rgba(222,220,255,0.25)", textTransform: "uppercase" }}>
-        Bengaluru · India · 2026
-      </div>
-      <div className="absolute right-5 top-1/2 z-10 hidden lg:block"
-        style={{ writingMode: "vertical-rl", transform: "translateY(-50%)", fontFamily: "'JetBrains Mono',monospace", fontSize: "9px", letterSpacing: "4px", color: "rgba(222,220,255,0.25)", textTransform: "uppercase" }}>
-        React · Django · AI
-      </div>
+          <motion.p
+            {...up(1.1)}
+            className="font-mono text-sm uppercase tracking-widest mb-7 text-[#7DE8FF] min-h-[1.5em]"
+          >
+            {"> "}
+            {role}
+            <span className="animate-blink ml-0.5">_</span>
+          </motion.p>
 
-      {/* ── MAIN CONTENT ── */}
-      <div className="relative z-10 min-h-screen flex flex-col justify-center pt-32 pb-16 px-8 md:px-16 lg:px-20">
+          <motion.div {...up(1.2)} className="flex flex-wrap gap-2 mb-9">
+            {BADGES.map((b) => (
+              <motion.span
+                key={b}
+                whileHover={{ y: -3, scale: 1.05 }}
+                className="glass px-3 py-1 rounded-full font-mono text-[10px] tracking-widest uppercase text-white/80 cursor-default"
+              >
+                {b}
+              </motion.span>
+            ))}
+          </motion.div>
 
+          <motion.div {...up(1.3)} className="flex flex-wrap gap-5">
+            <Link
+              to="/projects"
+              className="btn-sweep -skew-x-12 px-9 py-3.5 font-mono text-[11px] tracking-[3px] uppercase font-bold text-white bg-gradient-to-r from-[#4C8DFF] to-[#7C5CFF] shadow-[5px_5px_0_#FF3B5C] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[3px_3px_0_#FF3B5C] transition-all"
+            >
+              <span className="block skew-x-12">View My Work</span>
+            </Link>
+            <Link
+              to="/contact"
+              className="-skew-x-12 border border-[#7DE8FF]/50 bg-white/5 px-9 py-3.5 font-mono text-[11px] tracking-[3px] uppercase text-white/90 hover:bg-[#7DE8FF]/10 hover:text-[#7DE8FF] hover:-translate-y-1 transition-all"
+            >
+              <span className="block skew-x-12">Let's Talk</span>
+            </Link>
+          </motion.div>
+
+          <motion.div
+            {...up(1.45)}
+            className="flex flex-wrap gap-x-10 gap-y-6 mt-12"
+          >
+            {STATS.map(([n, s, l, d]) => (
+              <div key={l}>
+                <div className="font-bebas font-bold text-4xl leading-none text-white">
+                  <Count to={n} suffix={s} dec={d} />
+                </div>
+                <div className="font-mono text-[9px] tracking-[2px] uppercase mt-1.5 text-white/50">
+                  {l}
+                </div>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+
+        {/* RIGHT: photo melts into the theme (no frame), shown first on mobile */}
         <motion.div
-          initial={{ scaleX: 0 }} animate={loaded ? { scaleX: 1 } : {}} transition={{ duration: 0.8, delay: 0.2, ease: [0.16,1,0.3,1] }}
-          className="absolute top-0 left-0 right-0 h-[2px] origin-left" style={{ background: ACCENT2 }} />
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }} animate={loaded ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6, delay: 0.3 }}
-          className="flex items-center gap-3 mb-5">
-          <div className="w-6 h-px" style={{ background: ACCENT2 }} />
-          <span className="font-mono text-[10px] tracking-[5px] uppercase" style={{ color: ACCENT2 }}>
-            Software Engineer
-          </span>
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.1, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+          className="relative order-first lg:order-last mx-auto w-full max-w-[17rem] sm:max-w-sm lg:max-w-md"
+        >
+          <Tilt>
+            <Portrait>
+              {CHIPS.map(([t, pos, d]) => (
+                <motion.span
+                  key={t}
+                  className={`glass absolute ${pos} rounded-lg px-3 py-1.5 font-mono text-[10px] tracking-[2px] uppercase text-[#7DE8FF]`}
+                  style={{ boxShadow: "0 0 24px rgba(76,141,255,.45)" }}
+                  animate={{ y: [0, -12, 0] }}
+                  transition={{
+                    duration: 4,
+                    delay: d,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                >
+                  {t}
+                </motion.span>
+              ))}
+              <span className="absolute -right-2 sm:-right-10 top-6 hidden sm:block font-bebas text-3xl tracking-[0.3em] text-white/25 select-none [writing-mode:vertical-rl]">
+                開発者
+              </span>
+            </Portrait>
+          </Tilt>
         </motion.div>
+      </div>
 
-        <div className="overflow-hidden mb-2">
-          <motion.h1
-            initial={{ y: "105%" }} animate={loaded ? { y: 0 } : {}}
-            transition={{ duration: 0.85, delay: 0.35, ease: [0.16,1,0.3,1] }}
-            className="font-bebas text-white leading-none"
-            style={{ fontSize: "clamp(72px, 12vw, 160px)", letterSpacing: "2px" }}>
-            MANASH
-          </motion.h1>
-        </div>
-        <div className="overflow-hidden mb-6">
-          <motion.h1
-            initial={{ y: "105%" }} animate={loaded ? { y: 0 } : {}}
-            transition={{ duration: 0.85, delay: 0.48, ease: [0.16,1,0.3,1] }}
-            className="font-bebas leading-none text-shine"
-            style={{
-              fontSize: "clamp(72px, 12vw, 160px)", letterSpacing: "2px",
-              backgroundImage: `linear-gradient(100deg, ${ACCENT2} 10%, ${LILAC} 50%, ${ACCENT2} 90%)`,
-              WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
-            }}>
-            MADHUKAR
-          </motion.h1>
-        </div>
-
-        <motion.p
-          initial={{ opacity: 0 }} animate={loaded ? { opacity: 1 } : {}} transition={{ delay: 0.9 }}
-          className="font-mono text-sm uppercase tracking-widest mb-8" style={{ color: "rgba(222,220,255,0.55)" }}>
-          {role}<span className="animate-blink ml-0.5" style={{ color: ACCENT2 }}>|</span>
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }} animate={loaded ? { opacity: 1, y: 0 } : {}} transition={{ delay: 1.0, duration: 0.5 }}
-          className="flex flex-wrap gap-2 mb-10">
-          {["🏏 MSD Fan","🎮 PUBG Ace","✈️ Explorer","📺 Creator"].map((b, i) => (
-            <span key={i} className="px-3 py-1 rounded-full font-mono text-[10px] tracking-widest uppercase"
-              style={{ border: `1px solid ${ACCENT}66`, color: "rgba(255,255,255,0.6)", background: "rgba(67,59,255,0.08)" }}>
-              {b}
+      {/* tech marquee */}
+      <div className="relative z-10 overflow-hidden border-y border-white/10 bg-white/[0.03] py-4">
+        <div className="flex w-max animate-marquee gap-12">
+          {[...TECH, ...TECH].map((t, i) => (
+            <span key={i} className="flex items-center gap-12">
+              <span
+                className="font-bebas font-bold text-2xl tracking-widest text-transparent"
+                style={{ WebkitTextStroke: "1px rgba(255,255,255,.4)" }}
+              >
+                {t}
+              </span>
+              <span className="text-[#4C8DFF]">◆</span>
             </span>
           ))}
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }} animate={loaded ? { opacity: 1, y: 0 } : {}} transition={{ delay: 1.15, duration: 0.5 }}
-          className="flex flex-wrap gap-4">
-          <button
-            ref={btnRef}
-            onMouseMove={handleBtnMove}
-            onClick={() => document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })}
-            className="relative overflow-hidden font-mono text-[11px] tracking-[3px] uppercase px-8 py-3 rounded-xl font-bold transition-transform hover:-translate-y-0.5"
-            style={{ background: ACCENT, color: "#fff" }}>
-            <span
-              className="pointer-events-none absolute inset-0 opacity-0 hover:opacity-100 transition-opacity"
-              style={{ background: `radial-gradient(140px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,0.35), transparent 70%)` }} />
-            <span className="relative">View My Work</span>
-          </button>
-          <button
-            onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
-            className="font-mono text-[11px] tracking-[3px] uppercase px-8 py-3 rounded-xl transition-all"
-            style={{ border: "1px solid rgba(222,220,255,0.25)", color: "rgba(222,220,255,0.7)" }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = ACCENT2; e.currentTarget.style.color = ACCENT2; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(222,220,255,0.25)"; e.currentTarget.style.color = "rgba(222,220,255,0.7)"; }}>
-            Let's Talk
-          </button>
-        </motion.div>
-
-        {/* quick stat strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }} animate={loaded ? { opacity: 1, y: 0 } : {}} transition={{ delay: 1.3, duration: 0.5 }}
-          className="flex flex-wrap gap-10 mt-14">
-          {[["350+","LeetCode Solved"],["9.21","CGPA"],["361","CodeChef Rank"],["3+","Years Exp"]].map(([n, l]) => (
-            <div key={l}>
-              <div className="font-bebas text-3xl leading-none" style={{ color: LILAC }}>{n}</div>
-              <div className="font-mono text-[9px] tracking-[2px] uppercase mt-1" style={{ color: "rgba(222,220,255,0.4)" }}>{l}</div>
-            </div>
-          ))}
-        </motion.div>
-      </div>
-
-      {/* ── PHOTO — full-bleed, edge-blended into the background (no card/box) ── */}
-      <motion.div
-        initial={{ opacity: 0, scale: 1.04 }} animate={loaded ? { opacity: 1, scale: 1 } : {}} transition={{ duration: 1.1, delay: 0.4, ease: [0.16,1,0.3,1] }}
-        className="absolute inset-0 z-[1] hidden md:block pointer-events-none"
-        aria-hidden="true">
-        <img
-          src="/manash.png" alt=""
-          className="absolute h-full object-cover"
-          style={{
-            right: 0,
-            top: 0,
-            width: "58%",
-            left: "auto",
-            objectPosition: "70% 18%",
-            filter: "contrast(1.08) brightness(0.9) saturate(0.9)",
-            /* fade the left, top and bottom edges into the page background so it reads
-               as one scene rather than a boxed photo */
-            WebkitMaskImage:
-              "linear-gradient(to right, transparent 0%, black 32%), " +
-              "linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%)",
-            WebkitMaskComposite: "source-in",
-            maskImage:
-              "linear-gradient(to right, transparent 0%, black 32%), " +
-              "linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%)",
-            maskComposite: "intersect",
-          }}
-        />
-        {/* faint accent wash over the photo so it sits inside the same color world as the blobs */}
-        <div className="absolute inset-0" style={{ background: `linear-gradient(120deg, ${BG} 0%, transparent 38%, transparent 62%, ${BG}00 100%)`, mixBlendMode: "normal" }} />
-        <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, ${BG} 0%, transparent 22%)` }} />
-      </motion.div>
-
-      {/* name/role tag for the photo — kept as normal page content, not glued to a card */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }} animate={loaded ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.6, delay: 1.1 }}
-        className="absolute bottom-10 right-8 md:right-16 z-[2] hidden md:block text-right">
-        <div className="font-mono text-[9px] tracking-[3px] uppercase" style={{ color: ACCENT2 }}>Software Engineer · Avo Automation</div>
-      </motion.div>
-
-      {/* side dot nav */}
-      <div className="fixed right-5 top-1/2 -translate-y-1/2 z-50 hidden lg:flex flex-col gap-3">
-        {["home","about","projects","gaming","travel","youtube","contact"].map((id) => (
-          <button key={id} title={id}
-            onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })}
-            className="group relative flex items-center justify-end gap-2">
-            <span className="absolute right-5 font-mono text-[8px] tracking-[2px] uppercase opacity-0 group-hover:opacity-100 transition-opacity px-2 py-1 whitespace-nowrap rounded"
-              style={{ color: ACCENT2, background: "#0d0b2b", border: "1px solid rgba(222,220,255,0.1)" }}>{id}</span>
-            <div className="w-1.5 h-1.5 rounded-full border transition-all duration-300"
-              style={{ borderColor: "rgba(222,220,255,0.3)", background: "transparent" }}
-              onMouseEnter={e => { e.target.style.background = ACCENT2; e.target.style.borderColor = ACCENT2; }}
-              onMouseLeave={e => { e.target.style.background = "transparent"; e.target.style.borderColor = "rgba(222,220,255,0.3)"; }} />
-          </button>
-        ))}
+        </div>
       </div>
     </section>
   );
